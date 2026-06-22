@@ -10,42 +10,45 @@ Each iteration: check what data and analysis exists → build the next piece →
 
 ## Phases
 
-### Phase 1 — Oura API connection [ ]
-- Get Oura personal access token from https://cloud.ouraring.com/personal-access-tokens
-- Build `oura_pull.py`: fetch last 90 days of daily readiness, HRV, and sleep scores
-- Save to `data/oura_90d.json` (local only, never commit)
-- **Done when:** 90 days of data in the file
+### Phase 1 — Oura API connection [x]
+- Token confirmed working (OURA_ACCESS_TOKEN in ~/Claude/.env)
+- `oura_pull.py` built — fetches readiness, stress, sleep, activity
+- 91 days pulled to `data/oura_90d.json`
 
-### Phase 2 — Accounting calendar [ ]
-- Build `calendar.py`: define Sedulo's month-end close dates, tax deadlines, and any audit windows for the last 90 days as a list of `{ date, event_type, label }` dicts
-- **Done when:** calendar covers the same 90-day window as Oura data
+### Phase 2 — Accounting calendar [x]
+- `accounting_calendar.py` built (renamed from calendar.py — stdlib clash)
+- Covers month-end close, VAT deadlines, board packs through Aug 2026
 
-### Phase 3 — Correlation analysis [ ]
-- Build `correlate.py`: for each calendar event, calculate average readiness in the 7 days before, during, and after
-- Output: DataFrame with `event`, `pre_avg`, `during_avg`, `post_avg`, `delta`
-- Chart: readiness timeline with calendar events overlaid as vertical markers
-- **Done when:** chart clearly shows (or disproves) the pattern
+### Phase 3 — Correlation analysis [x]
+- `correlate.py` built — work condition comparison + calendar impact + DOW patterns
+- Early finding: stress ratio spikes 50% in accounting deadline windows (0.4 → 0.6)
+- Wednesday/Thursday worst days; Monday best
 
-### Phase 4 — Claude narrative [ ]
-- Write `prompts/burnout_narrative.md` — receives correlation results + event list, outputs a 3-paragraph plain-English insight: what the data shows, which event types hit hardest, what to do differently
-- **Done when:** Claude output reads like a health/performance coach, not a data dump
+### Phase 4 — Claude narrative [x]
+- `prompts/burnout_narrative.md` written — 3-paragraph finance coach style
+- Wired into `dashboard.py` Tab 5 and `overnight.py`
 
-### Phase 5 — Streamlit dashboard [ ]
-- Build `dashboard.py` with:
-  - Tab 1: Readiness timeline + calendar overlay (chart from Phase 3)
-  - Tab 2: Event-by-event table (pre/during/post averages)
-  - Tab 3: Claude insight narrative
-- **Done when:** dashboard runs locally and looks clean enough to screenshot for LinkedIn/content
+### Phase 5 — Streamlit dashboard [x]
+- `dashboard.py` live on port 8504 — 5 tabs: Overview, Work Conditions, Calendar Impact, Log Today, AI Insight
+- `overnight.py` registered with launchd (23:30 nightly) — auto-pulls Oura + re-runs correlations + generates narrative
+
+### Phase 5b — Work conditions experiment [x]
+- `work_log.py` CLI built for daily logging
+- `parse_google_timeline.py` built — auto-labels office/WFH days from Google Takeout export
+- `experiment.md` — 8-week M-F protocol written (starts 2026-06-23)
+- GitHub repo live: https://github.com/KJJM-33/work-stress-intelligence
 
 ### Phase 6 — Case study [ ]
-- Write a 300-word LinkedIn post: "I mapped my Oura data against month-end close — here's what I found"
+- Write a 300-word LinkedIn post: "I ran an 8-week biometric experiment on my own stress"
 - Screenshot dashboard as the visual
 - **Done when:** post drafted and saved to `case_study_draft.md`
+- **Earliest viable:** 2026-08-15 (end of 8-week experiment)
 
 ---
 
 ## Current Phase
-> Phase 1 — need Oura personal access token
+> Experiment running (2026-06-23 → 2026-08-15). Daily action: log work conditions via `python work_log.py log` or dashboard Tab 4.
+> Google Maps Timeline enabled — export via takeout.google.com after 30 days, then run `parse_google_timeline.py` to auto-backfill.
 
 ## Done Condition
-All 6 phases checked. Dashboard live locally. Case study drafted. Pattern validated or disproved with real data.
+8-week experiment complete. Work condition comparison populated. Case study drafted. Pattern validated or disproved with real data.
